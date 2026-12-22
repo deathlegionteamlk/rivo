@@ -11,12 +11,12 @@ Death Legion Team, deathlegionteamlk, Sri Lankan developers, open source Sri Lan
 
 # Rivo: a zero-dependency web dev server and build tool for Node.js
 
-**A small Vite-style tool: native ESM dev server, hot reload, production builds and a plugin API.**
+**Dev server, hot reload, builds and plugins. Vite habits, a lot less machinery.**
 
-<img src="https://user-images.githubusercontent.com/74038190/212751818-13da6fd2-27ca-45c4-9c64-3940ccfa6fd3.gif" width="320" alt="Rivo web development server animation"/>
-<img src="https://user-images.githubusercontent.com/74038190/216122041-518ac897-8d92-4c6b-9b3f-ca01dcaf38ee.gif" width="420" alt="Rivo build tool animation"/>
+<img src="https://user-images.githubusercontent.com/74038190/212751818-13da6fd2-27ca-45c4-9c64-3940ccfa6fd3.gif" width="320" alt="Rivo web development server"/>
+<img src="https://user-images.githubusercontent.com/74038190/216122041-518ac897-8d92-4c6b-9b3f-ca01dcaf38ee.gif" width="420" alt="Rivo build tool"/>
 
-[Why](#why-rivo) · [Quick start](#quick-start) · [Commands](#commands) · [Features](#features) · [Limits](#limitations) · [FAQ](#faq)
+[Why](#why-rivo) · [Quick start](#quick-start) · [Commands](#commands) · [What works](#what-works) · [What doesn't](#what-doesnt-yet) · [Benchmark](#benchmark) · [FAQ](#faq)
 
 </div>
 
@@ -24,7 +24,9 @@ Death Legion Team, deathlegionteamlk, Sri Lankan developers, open source Sri Lan
 
 ## Why Rivo
 
-Rivo runs on plain Node.js with nothing to install underneath it. It follows Vite's habits, so the config and plugin hooks will look familiar. It's at version 0.1.0. It doesn't replace Vite for a serious React or Vue app, and pretending otherwise would waste your afternoon.
+You need Node and that's it. There's no dependency tree to babysit, and if you've written a Vite config or plugin, you'll find your way around.
+
+It's 0.1.0. Use it for small projects and for poking at how a build tool works. If you have a real React or Vue app to ship, use Vite. We'd rather tell you now than after you've lost an afternoon.
 
 ## Quick start
 
@@ -38,7 +40,9 @@ node /path/to/rivo/packages/cli/bin/rivo.js dev
 
 Templates: `vanilla`, `vanilla-ts`, `jsx`, `library`, `ssr`. Choose one with `--template`.
 
-<div align="center"><img src="https://user-images.githubusercontent.com/74038190/229223263-cf2f4ba0-5e37-4835-a698-0dbe098d1249.gif" width="380" alt="Coding with Rivo animation"/></div>
+<div align="center"><img src="https://user-images.githubusercontent.com/74038190/229223263-cf2f4ba0-5e37-4835-a698-0dbe098d1249.gif" width="380" alt="Coding with Rivo"/></div>
+
+<img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="100%" alt=""/>
 
 ## Commands
 
@@ -56,21 +60,44 @@ Templates: `vanilla`, `vanilla-ts`, `jsx`, `library`, `ssr`. Choose one with `--
 | `clean` | Removes the cache and build output |
 | `test` | Runs your tests |
 
-## Features
+<img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="100%" alt=""/>
 
-- **Dev server:** native ES modules, caching headers, custom middleware and a module graph endpoint.
-- **Hot module replacement:** module graph with update boundaries and circular import handling.
-- **Production build:** hashed JavaScript and CSS, manifest, public file copying and library mode.
-- **CSS:** CSS Modules scoping and minification.
-- **Plugins:** `resolveId`, `load`, `transform` and `transformIndexHtml` hooks with `pre` and `post` ordering.
-- **Config:** `defineConfig`, `.env` files and `RIVO_` or `VITE_` public prefixes.
+## What works
 
-## Limitations
+```mermaid
+flowchart LR
+  A[index.html] --> B[resolve] --> C[transform] --> D[plugins] --> E[dist/]
+```
 
-- No tree-shaking or chunk splitting yet.
-- No React Fast Refresh, Vue SFC, Svelte, Sass, Less or PostCSS in the core.
-- TypeScript types are only lightly stripped, and JSX support is minimal.
-- The browser HMR client, proxy, `public/` folder and base path aren't fully tested.
+The dev server serves your files as native ES modules, with caching headers and room for your own middleware. Change a file and the server works out what needs updating, circular imports included.
+
+`build` gives you hashed JS and CSS plus a manifest, copies `public/` over and has a library mode. CSS Modules and minification work.
+
+Plugins get `resolveId`, `load`, `transform` and `transformIndexHtml`, ordered with `pre` and `post`. Config goes through `defineConfig`, and `.env` values are public only if they start with `RIVO_` or `VITE_`.
+
+## What doesn't, yet
+
+No tree-shaking. No chunk splitting. No React Fast Refresh, Vue SFC, Svelte, Sass, Less or PostCSS in the core.
+
+TypeScript support only strips simple types, and JSX is basic. We also haven't fully tested the browser side of hot reload, the proxy, `public/` or the base path.
+
+<img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="100%" alt=""/>
+
+## Benchmark
+
+```bash
+npm run bench
+```
+
+The test project is 40 ES modules, one CSS file and one HTML entry. These are medians of five runs.
+
+<img src="benchmark.png" width="100%" alt="Rivo benchmark: cold build 18.3 ms, warm build 6.7 ms, dev server startup 11.4 ms, inspect scan 30.2 ms"/>
+
+JavaScript output: 3,362 B (564 B gzip).
+
+Run on Linux x64, one CPU core (Xeon 2.10 GHz), Node 22.24.0. It's a tiny project and we didn't run Vite or anything else beside it, so don't read this as "faster than X". Your numbers will differ.
+
+<img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="100%" alt=""/>
 
 ## Tests
 
@@ -80,19 +107,21 @@ npm test
 
 18 of 18 tests passed on Node 22. Feature status is listed in [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md).
 
+<img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="100%" alt=""/>
+
 ## FAQ
 
 ### Is Rivo a Vite alternative?
 
-For small vanilla JavaScript projects and experiments, yes. For framework apps, stick with Vite for now.
+For a small vanilla JS project, sure. For a framework app, not yet.
 
 ### Does Rivo have dependencies?
 
-No. The core runs on Node.js alone.
+None.
 
 ### Can I use TypeScript?
 
-Simple type annotations work. Full TypeScript parsing needs an external compiler.
+Simple annotations, yes. Anything clever needs a real TypeScript compiler.
 
 ### Who builds Rivo?
 
