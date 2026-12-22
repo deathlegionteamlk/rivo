@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rivo — Native-ESM Development Engine</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f6f8;
+      --border: #dcdfe4;
+      --text: #16181d;
+      --muted: #5a6270;
+      --accent: #0f4c81;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --surface: #171a21;
+        --border: #2a2f3a;
+        --text: #e6e8ec;
+        --muted: #98a1b0;
+        --accent: #5fa8ff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+    header, main, footer {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.04em; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 20px;
+      font-size: 14px;
+    }
+    nav a:hover { color: var(--text); }
+    h1 { font-size: 36px; line-height: 1.15; margin: 36px 0 12px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); font-size: 17px; max-width: 680px; margin: 0 0 24px; }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    h2 { font-size: 20px; margin: 40px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    code { font-family: var(--mono); font-size: 0.92em; }
+    footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 40px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">RIVO</div>
+    <nav>
+      <a href="#architecture">Architecture</a>
+      <a href="#cli">CLI</a>
+      <a href="#inspect">Inspect</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Zero-dependency native-ESM development engine.</h1>
+    <p class="lead">
+      Rivo pairs a Vite-compatible configuration and plugin API with a pure Node.js development server,
+      RFC 6455 WebSocket HMR engine, persistent content-aware cache, production bundler, and built-in
+      static quality gate.
+    </p>
+
+    <pre><code>node ./packages/cli/bin/rivo.js create my-app --template vanilla
+node ./packages/cli/bin/rivo.js dev --root my-app
+node ./packages/cli/bin/rivo.js build --root my-app
+node ./packages/cli/bin/rivo.js inspect</code></pre>
+
+    <h2 id="architecture">Core packages</h2>
+    <table>
+      <thead>
+        <tr><th>Package</th><th>Responsibility</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>packages/core</code></td><td>Configuration loader, <code>.env</code> public/private isolation, SHA-256 disk cache, diagnostics</td></tr>
+        <tr><td><code>packages/resolver</code></td><td>Relative, alias, bare <code>node_modules</code> exports, traversal protection</td></tr>
+        <tr><td><code>packages/compiler</code></td><td>Comment-safe import extraction, TS stripping, JSX transform, CSS modules, minification</td></tr>
+        <tr><td><code>packages/hmr</code></td><td>ModuleGraph boundary propagation, cycle safety, RFC 6455 WebSocket hub, browser client</td></tr>
+        <tr><td><code>packages/dev-server</code></td><td>Native ESM server, ETag 304, CORS, proxy, middleware, file watching, preview server</td></tr>
+        <tr><td><code>packages/bundler</code></td><td>HTML entry, ordered bundling, CSS extraction, hashing, manifest, library mode</td></tr>
+        <tr><td><code>packages/plugin-api</code></td><td><code>pre/normal/post</code> ordering, Vite/Rollup-compatible hooks, per-plugin timings</td></tr>
+        <tr><td><code>packages/inspect</code></td><td>Static analysis gate for secrets, unsafe eval, silent catches, TODOs, circular deps</td></tr>
+        <tr><td><code>packages/create-rivo</code></td><td>Project generator for vanilla, vanilla-ts, jsx, library, and ssr templates</td></tr>
+        <tr><td><code>packages/cli</code></td><td>Executable CLI exposing 12 developer commands</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="cli">CLI commands</h2>
+    <pre><code>rivo dev | build | preview | create | init | inspect | migrate | optimize | clean | doctor | analyze | test</code></pre>
+
+    <h2 id="inspect">Quality gate</h2>
+    <p>
+      <code>rivo inspect</code> runs deterministic static checks and circular-dependency detection
+      across the repository, returning structured findings with file, line, severity, confidence,
+      evidence, and remediation without fabricated scores.
+    </p>
+  </main>
+  <footer>
+    Rivo v0.1.0 &middot; MIT License &middot; Pure Node.js &ge; 18
+  </footer>
+</body>
+</html>
